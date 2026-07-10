@@ -4,7 +4,7 @@ import SpeciesGrid from './components/SpeciesGrid'
 import RiskForm from './components/RiskForm'
 import RiskResult from './components/RiskResult'
 import AskPanel from './components/AskPanel'
-import { fetchSpecies, assessRisk } from './api'
+import { fetchSpecies, assessRisk, checkHealth } from './api'
 
 const DEFAULT_FORM = {
   season: 'harvest',
@@ -22,6 +22,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [loadError, setLoadError] = useState(null)
+  const [graniteConfigured, setGraniteConfigured] = useState(false)
 
   useEffect(() => {
     fetchSpecies()
@@ -30,6 +31,10 @@ export default function App() {
         if (data.length) setSelectedSpecies(data[0].key)
       })
       .catch((e) => setLoadError(e.message))
+
+    checkHealth()
+      .then((data) => setGraniteConfigured(!!data.granite_configured))
+      .catch(() => setGraniteConfigured(false))
   }, [])
 
   async function handleSubmit() {
@@ -49,7 +54,7 @@ export default function App() {
 
   return (
     <>
-      <Header graniteConfigured={false} />
+      <Header graniteConfigured={graniteConfigured} />
       <main className="app-shell">
         {loadError && (
           <div className="section">

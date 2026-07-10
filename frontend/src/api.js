@@ -8,6 +8,11 @@ async function handle(res) {
   return res.json()
 }
 
+export async function checkHealth() {
+  const res = await fetch(`${BASE}/health`)
+  return handle(res)
+}
+
 export async function fetchSpecies() {
   const res = await fetch(`${BASE}/species`)
   return handle(res)

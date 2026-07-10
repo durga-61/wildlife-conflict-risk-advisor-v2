@@ -3,12 +3,21 @@
 A full-stack web app that assesses human-wildlife conflict risk (elephants,
 leopards, sloth bears, wild boars, monkeys) by species, season, and situation
 — and answers free-text questions grounded in a curated wildlife-behavior
-knowledge base. Built as an IBM SkillsBuild AI internship project using
-**FastAPI**, **React**, and **IBM watsonx Orchestrate / Granite**.
+knowledge base. Built using **FastAPI**, **React**, and **IBM watsonx
+Orchestrate / Granite**.
 
 ![status](https://img.shields.io/badge/status-active-brightgreen)
 ![python](https://img.shields.io/badge/python-3.10+-blue)
 ![node](https://img.shields.io/badge/node-18+-green)
+
+## Project info
+
+| | |
+|---|---|
+| **Project** | Human-Wildlife Conflict Risk Predictor + Granite Advisor |
+| **Program** | IBM SkillsBuild AI Internship |
+| **Author** | Showley |
+| **Institution** | VIT Vellore — B.Tech Computer Science & Business Systems |
 
 ---
 
@@ -134,18 +143,41 @@ npm run dev
 Frontend runs at `http://localhost:5173` and proxies `/api` requests to the
 backend automatically (see `vite.config.js`).
 
-### 3. (Optional) Connect IBM watsonx Orchestrate
+### 3. Connect IBM watsonx Orchestrate
 
-1. Follow the implementation guide in `docs/` to create and deploy the
-   **Wildlife Conflict Risk Advisor** agent in watsonx Orchestrate, using
-   `docs/Wildlife_Conflict_Knowledge_Base.pdf` as its knowledge source.
-2. Copy your agent's endpoint URL and API key into `backend/.env`:
+The app runs fully offline by default. To route `/api/ask` through the real
+deployed Granite agent instead, follow the implementation guide in `docs/`
+to create the **Wildlife Conflict Risk Advisor** agent (using
+`docs/Wildlife_Conflict_Knowledge_Base.pdf` as its knowledge source), then:
+
+1. **Get your API key**
+   IBM Cloud console → your watsonx Orchestrate resource → **Manage** tab →
+   **Service credentials** (this is the same panel shown right after you
+   click **Launch watsonx Orchestrate**) → click **Show credentials** →
+   copy the `apikey` value.
+
+2. **Get your agent's endpoint URL**
+   Open your agent in watsonx Orchestrate → click **Deploy** (top right) →
+   select the API/integration option → copy the invocation endpoint shown.
+
+3. **Add both to `backend/.env`**
    ```
    WATSONX_ORCHESTRATE_URL=https://your-agent-endpoint
-   WATSONX_ORCHESTRATE_API_KEY=your-key
+   WATSONX_ORCHESTRATE_API_KEY=your-api-key
    ```
-3. Restart the backend. `/api/ask` will now route through Granite; the
-   Q&A panel will show the "IBM watsonx / Granite" source tag.
+
+4. **Restart the backend.** The API key is automatically exchanged for a
+   short-lived IAM access token (see `granite_client.py`) before each call —
+   IBM Cloud requires this token exchange rather than sending the API key
+   directly. `/api/ask` will now route through Granite, and the Q&A panel
+   will show the "IBM watsonx / Granite" source tag instead of "Local
+   knowledge base".
+
+   Verify it worked:
+   ```bash
+   curl http://localhost:8000/api/health
+   # {"status": "ok", "granite_configured": true}
+   ```
 
 ## API reference
 
