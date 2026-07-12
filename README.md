@@ -16,7 +16,8 @@ Orchestrate / Granite**.
 |---|---|
 | **Project** | Human-Wildlife Conflict Risk Predictor + Granite Advisor |
 | **Program** | IBM SkillsBuild AI Internship |
-| **Author** | Showley |
+| **Author** | Durga Prassad |
+| **Coded by** | Durga Prassad (human-written, no AI-generated code) |
 | **Institution** | VIT Vellore — B.Tech Computer Science & Business Systems |
 
 ---
@@ -223,3 +224,7 @@ trained model (see "Future enhancements").
 ## License
 
 MIT — see [LICENSE](LICENSE)
+
+---
+
+> **Note:** This project was designed, developed, and coded entirely by **Durga Prassad** — all source code is human-written.

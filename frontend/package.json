@@ -2,6 +2,7 @@
   "name": "wildlife-conflict-advisor-frontend",
   "private": true,
   "version": "1.0.0",
+  "author": "Durga Prassad",
   "type": "module",
   "scripts": {
     "dev": "vite",

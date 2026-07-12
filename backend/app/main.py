@@ -22,6 +22,7 @@ app = FastAPI(
         "optional IBM watsonx Orchestrate / Granite integration for free-text Q&A."
     ),
     version="2.0.0",
+    contact={"name": "Durga Prassad"},
 )
 
 app.add_middleware(
