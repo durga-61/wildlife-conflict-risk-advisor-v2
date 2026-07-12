@@ -9,6 +9,14 @@ venv/
 .env
 backend/.env
 
+# Database
+*.db
+*.sqlite3
+
+# Uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # Node
 node_modules/
 frontend/dist/
@@ -19,3 +27,4 @@ npm-debug.log*
 .vscode/
 .idea/
 .DS_Store
+

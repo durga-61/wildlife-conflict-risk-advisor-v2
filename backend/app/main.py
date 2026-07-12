@@ -1,19 +1,27 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from typing import List
+"""
+Human-Wildlife Conflict Risk Advisor — FastAPI application entry point.
 
-from app.models import AssessRequest, AssessResponse, AskRequest, AskResponse, SpeciesSummary
-from app.risk_engine import assess_risk, list_species, answer_from_knowledge_base, UnknownSpeciesError, UnknownSeasonError
-from app import granite_client
+All route handlers live in app/routers/. This module wires up middleware,
+routers, static file serving, and database initialization.
+"""
+
+import os
+
+from fastapi import FastAPI, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.database import init_db
+from app.routers import species, risk, qa, incidents, auth, admin
 
 app = FastAPI(
     title="Human-Wildlife Conflict Risk Advisor API",
     description=(
         "Backend for the Human-Wildlife Conflict Risk Predictor + Granite Advisor. "
-        "Provides a rule-based risk classification engine and optional IBM watsonx "
-        "Orchestrate / Granite integration for free-text Q&A."
+        "Provides a rule-based risk classification engine, incident reporting, and "
+        "optional IBM watsonx Orchestrate / Granite integration for free-text Q&A."
     ),
-    version="1.0.0",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -24,37 +32,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-@app.get("/api/health")
-def health():
-    return {
-        "status": "ok",
-        "granite_configured": granite_client.is_configured(),
-    }
-
-
-@app.get("/api/species", response_model=List[SpeciesSummary])
-def get_species():
-    return list_species()
+# Mount routers
+app.include_router(species.router)
+app.include_router(risk.router)
+app.include_router(qa.router)
+app.include_router(incidents.router)
+app.include_router(auth.router)
+app.include_router(admin.router)
 
 
-@app.post("/api/assess", response_model=AssessResponse)
-def post_assess(req: AssessRequest):
-    try:
-        return assess_risk(req)
-    except (UnknownSpeciesError, UnknownSeasonError) as e:
-        raise HTTPException(status_code=400, detail=str(e))
+@app.on_event("startup")
+def on_startup():
+    """Create database tables on first run."""
+    init_db()
 
 
-@app.post("/api/ask", response_model=AskResponse)
-def post_ask(req: AskRequest):
-    if granite_client.is_configured():
-        try:
-            answer = granite_client.ask_granite(req.question)
-            return AskResponse(answer=answer, source="granite")
-        except Exception:
-            # Fall back gracefully rather than failing the request
-            pass
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
-    answer = answer_from_knowledge_base(req.question)
-    return AskResponse(answer=answer, source="rule_engine")
+
+# Serve uploaded files
+uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../uploads"))
+if os.path.exists(uploads_dir):
+    app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
+
+# Serve the built frontend (production mode)
+frontend_dist_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../frontend/dist"))
+if os.path.exists(frontend_dist_path):
+    app.mount("/", StaticFiles(directory=frontend_dist_path, html=True), name="frontend")

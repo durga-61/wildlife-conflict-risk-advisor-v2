@@ -510,3 +510,74 @@ button {
     animation: none !important;
   }
 }
+
+/* ---------- Report Form & Feed Styles ---------- */
+.report-form textarea:focus {
+  border-color: var(--moss);
+  outline: none;
+}
+
+.incident-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.incident-card {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.incident-card:hover {
+  border-color: var(--moss);
+  transform: translateY(-2px);
+}
+
+.gps-btn {
+  background: var(--canopy-soft) !important;
+  border-color: var(--line) !important;
+  color: var(--parchment) !important;
+}
+
+.gps-btn:hover {
+  border-color: var(--moss) !important;
+  background: var(--canopy-softer) !important;
+}
+
+.photo-preview-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Login & Admin Portal Styles ---------- */
+.login-container select,
+.login-container input {
+  width: 100%;
+  background: var(--canopy);
+  border: 1px solid var(--line);
+  color: var(--parchment);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+
+.login-container select:focus,
+.login-container input:focus {
+  border-color: var(--moss);
+  outline: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+th, td {
+  border-bottom: 1px solid var(--line);
+}
+
+
